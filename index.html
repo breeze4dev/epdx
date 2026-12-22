@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>墨水屏设置</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="page-bg"></div>
+  <main class="shell">
+    <header class="page-head">
+      <p class="page-brand" data-i18n="brand">墨水屏设置</p>
+      <div class="head-tools">
+        <div class="lang-switch" role="radiogroup">
+          <label class="mode-radio"><input type="radio" name="lang" value="1" checked> <span>中文</span></label>
+          <label class="mode-radio"><input type="radio" name="lang" value="0"> <span>EN</span></label>
+        </div>
+        <label class="debug-toggle"><input id="debugToggle" type="checkbox"> <span data-i18n="debug">调试</span></label>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="connectTitle">连接</h2>
+        <div class="conn-meta">
+          <span id="devTime" class="fw-ver"></span>
+          <span id="pill" class="pill pill-off">未连接</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="bleId" data-i18n="bleFilter">蓝牙标识过滤</label>
+        <input id="bleId" type="text" maxlength="16" value="EPDX-" data-i18n-ph="blePh" placeholder="EPDX-" autocomplete="off" spellcheck="false">
+        <p class="hint" data-i18n="bleHint">填入 6 位标识或完整名称只搜索这一台。</p>
+      </div>
+      <div class="row actions">
+        <button id="connect" type="button" class="btn btn-primary" data-i18n="connect">连接设备</button>
+      </div>
+      <p id="recentLabel" class="hint" data-i18n="recent" hidden>最近连接</p>
+      <div id="recent" class="tags"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 data-i18n="modeTitle">模式切换</h2></div>
+      <div class="mode-row" role="radiogroup">
+        <label class="mode-radio"><input type="radio" name="desk" value="0" checked> <span data-i18n="calMode">日历模式</span></label>
+        <label class="mode-radio"><input type="radio" name="desk" value="1"> <span data-i18n="picMode">图片模式</span></label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 data-i18n="calSettings">日历设置</h2></div>
+      <div class="field">
+        <button id="syncTime" type="button" class="btn btn-primary" data-i18n="syncTime">同步时间</button>
+      </div>
+      <div class="field">
+        <label data-i18n="direction">显示方向</label>
+        <div class="mode-row">
+          <label class="mode-radio"><input type="radio" name="orient" value="0" checked> <span data-i18n="sideBySide">左右</span></label>
+          <label class="mode-radio"><input type="radio" name="orient" value="1"> <span data-i18n="stacked">上下</span></label>
+          <button id="swapSides" type="button" class="btn btn-ghost" data-i18n="swap">对调</button>
+        </div>
+      </div>
+      <div class="split">
+        <div class="field">
+          <label id="sideALabel" for="modA">左</label>
+          <select id="modA">
+            <option value="0">今日</option>
+            <option value="1">月历</option>
+            <option value="2">待办</option>
+            <option value="3">倒数日</option>
+            <option value="4">插画</option>
+            <option value="5">圆盘时钟</option>
+            <option value="6" hidden>数字时钟</option>
+          </select>
+        </div>
+        <div class="field">
+          <label id="sideBLabel" for="modB">右</label>
+          <select id="modB">
+            <option value="0">今日</option>
+            <option value="1" selected>月历</option>
+            <option value="2">待办</option>
+            <option value="3">倒数日</option>
+            <option value="4">插画</option>
+            <option value="5">圆盘时钟</option>
+            <option value="6" hidden>数字时钟</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="panelModel" data-i18n="panelModel">屏幕驱动</label>
+        <select id="panelModel" class="week-select">
+          <option value="0" data-i18n="panel1675">2.13寸-黑白红-ssd1675</option>
+          <option value="1" data-i18n="panel1680">2.13寸-黑白红-ssd1680</option>
+        </select>
+        <p class="hint" data-i18n="panelHint">局刷波形按这个驱动走。打包会分别生成 ssd1675 和 ssd1680 两份固件。</p>
+      </div>
+      <div class="field">
+        <button id="shiftToggle" type="button" class="btn btn-ghost" data-i18n="shift">位移</button>
+        <div id="shiftPanel" class="shift-panel" hidden>
+          <p class="hint" data-i18n="shiftHint">每个模块单独记录。正数向右或向下，负数相反，范围 -40 到 40。</p>
+          <div id="shiftBox" class="shift-box"></div>
+          <button id="shiftSave" type="button" class="btn btn-primary" data-i18n="shiftSave">保存位移</button>
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="btnCycle">按键单击循环模式</label>
+        <p class="hint" data-i18n="btnHint">日历模式下，单击按勾选顺序切换这一侧，另一侧不动。只能配置一侧。连上本页后按键不起作用。</p>
+        <label class="mode-radio"><input type="radio" name="btnSide" value="0"> <span id="btnSideA">左</span></label>
+        <div id="btnRowA" class="check-row"></div>
+        <label class="mode-radio"><input type="radio" name="btnSide" value="1" checked> <span id="btnSideB">右</span></label>
+        <div id="btnRowB" class="check-row"></div>
+        <button id="btnSave" type="button" class="btn btn-primary" data-i18n="save">保存</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="today">今日</h2>
+        <button id="daySave" type="button" class="btn btn-primary" data-i18n="save">保存</button>
+      </div>
+      <label class="check"><input id="showYm" type="checkbox"> <span data-i18n="showYm">显示年月</span></label>
+      <label class="check"><input id="showWeek" type="checkbox"> <span data-i18n="showWeek">显示周数</span></label>
+      <label class="check"><input id="showFest" type="checkbox" checked> <span data-i18n="showFest">显示节日</span></label>
+      <div class="week-line">
+        <span data-i18n="region">节日地区</span>
+        <select id="festRegion" class="week-select">
+          <option value="0">中国大陆</option>
+          <option value="1">香港</option>
+          <option value="2">台湾</option>
+          <option value="3">美国</option>
+          <option value="4">英国</option>
+          <option value="5">日本</option>
+        </select>
+      </div>
+      <p class="hint" data-i18n="todayHint">当前画面里有今日模块才会刷屏。节日按所选地区用固定算法计算。</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="month">月历</h2>
+        <button id="monthSave" type="button" class="btn btn-primary" data-i18n="save">保存</button>
+      </div>
+      <div class="week-line">
+        <span data-i18n="weekStart">每周起始日</span>
+        <select id="weekStart" class="week-select">
+          <option value="0" selected data-i18n="sun">周日</option>
+          <option value="1" data-i18n="mon">周一</option>
+          <option value="2" data-i18n="tue">周二</option>
+          <option value="3" data-i18n="wed">周三</option>
+          <option value="4" data-i18n="thu">周四</option>
+          <option value="5" data-i18n="fri">周五</option>
+          <option value="6" data-i18n="sat">周六</option>
+        </select>
+      </div>
+      <p class="hint" data-i18n="monthHint">默认周日为第一列。当前画面里有月历才会刷屏。</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="todo">待办</h2>
+        <button id="todoSave" type="button" class="btn btn-primary" data-i18n="save">保存</button>
+      </div>
+      <div class="cal-nav">
+        <button id="todoPrev" type="button" class="btn btn-ghost" data-i18n="prevMonth">上个月</button>
+        <strong id="todoTitle"></strong>
+        <button id="todoNext" type="button" class="btn btn-ghost" data-i18n="nextMonth">下个月</button>
+      </div>
+      <div class="cal-week" id="todoWeek"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+      <div id="todoDays" class="cal-grid"></div>
+      <label class="check"><input id="hideTodoTitle" type="checkbox"> <span data-i18n="hideTitle">隐藏标题</span></label>
+      <p class="hint" data-i18n="todoHint">每天最多 6 条。过期超过 3 天的会删除。一条最多 16 字节。</p>
+      <div id="todoEditor" class="editor"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="count">倒数日</h2>
+        <button id="countSave" type="button" class="btn btn-primary" data-i18n="save">保存</button>
+      </div>
+      <label class="check"><input id="hideCountTitle" type="checkbox"> <span data-i18n="hideTitle">隐藏标题</span></label>
+      <p class="hint" data-i18n="countHint">最多 5 条。日期过后保留 3 天再删除。名称最多 14 字节：一个汉字占 2 字节，一个英文字母或数字占 1 字节。设置为单条显示为大字倒数日样式，多条时会和节日一起以列表样式展示，隐藏顶部标题可以多显示一行。</p>
+      <div id="countEditor" class="editor"></div>
+      <button id="countAdd" type="button" class="btn btn-ghost" data-i18n="addOne">添加一条</button>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="dial">圆盘时钟</h2>
+        <button id="dialSave" type="button" class="btn btn-primary" data-i18n="save">保存</button>
+      </div>
+      <label class="check"><input id="dialSub" type="checkbox"> <span data-i18n="dialSub">显示时间</span></label>
+      <label class="check"><input id="dialTemp" type="checkbox"> <span data-i18n="showTemp">显示温度</span></label>
+    </section>
+
+    <section id="digitPanel" class="panel" hidden>
+      <div class="panel-head">
+        <h2 data-i18n="digit">数字时钟</h2>
+        <button id="digSave" type="button" class="btn btn-primary" data-i18n="save">保存</button>
+      </div>
+      <label class="check"><input id="h12" type="checkbox"> <span data-i18n="h12">12 小时制</span></label>
+      <label class="check"><input id="digFrame" type="checkbox"> <span data-i18n="digFrame">显示边框</span></label>
+      <label class="check"><input id="digTemp" type="checkbox"> <span data-i18n="showTemp">显示温度</span></label>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="art">插画</h2>
+        <button id="artUpload" type="button" class="btn btn-primary" disabled data-i18n="artUpload">写入插画</button>
+      </div>
+      <p class="hint" data-i18n="artHint">100×100，放在正方形边框内。</p>
+      <div class="row actions">
+        <button id="artPick" type="button" class="btn btn-ghost" data-i18n="pickImage">选择图片</button>
+        <input id="artFile" type="file" accept="image/*" hidden>
+        <button id="artRead" type="button" class="btn btn-ghost" disabled data-i18n="readArt">读取插画</button>
+        <button id="artClear" type="button" class="btn btn-ghost" disabled data-i18n="clearArt">清除插画</button>
+      </div>
+      <div class="preview-stack">
+        <div class="bar"><div id="artXfer"></div></div>
+        <p id="artXferMsg" class="xfer-msg"></p>
+        <canvas id="artPreview" width="100" height="100"></canvas>
+        <div id="artNudge" class="nudge preview-nudge" hidden>
+          <button type="button" class="icon-btn" data-nudge="up" title="上"><svg viewBox="0 0 16 16"><path d="M8 3l5 6H3z"/></svg></button>
+          <button type="button" class="icon-btn" data-nudge="down" title="下"><svg viewBox="0 0 16 16"><path d="M8 13L3 7h10z"/></svg></button>
+          <button type="button" class="icon-btn" data-nudge="left" title="左"><svg viewBox="0 0 16 16"><path d="M3 8l6-5v10z"/></svg></button>
+          <button type="button" class="icon-btn" data-nudge="right" title="右"><svg viewBox="0 0 16 16"><path d="M13 8l-6 5V3z"/></svg></button>
+          <button type="button" class="icon-btn" data-nudge="in" title="放大"><svg viewBox="0 0 16 16"><path d="M7 2h2v4h4v2H9v4H7V8H3V6h4z"/></svg></button>
+          <button type="button" class="icon-btn" data-nudge="out" title="缩小"><svg viewBox="0 0 16 16"><path d="M3 7h10v2H3z"/></svg></button>
+          <button type="button" class="icon-btn" data-nudge="reset" title="重置"><svg viewBox="0 0 16 16"><path d="M8 3a5 5 0 1 1-4.5 2.8l1.7.7A3.2 3.2 0 1 0 8 4.8V7L4 4.5 8 2z"/></svg></button>
+        </div>
+        <div class="nudge preview-edit">
+          <button id="artWipe" type="button" class="icon-btn" title="清空画布"><svg viewBox="0 0 16 16"><path d="M6 2h4l1 1.2h3v1.6H2V3.2h3L6 2zm-2 4h8l-.6 8H4.6L4 6zm2.2 1.4v5.2h1.2V7.4H6.2zm2.4 0v5.2h1.2V7.4H8.6z"/></svg></button>
+          <button id="artUndo" type="button" class="icon-btn" title="上一步" disabled><svg viewBox="0 0 16 16"><path d="M7 3H3v4l2.2-2.2A5 5 0 1 1 4.1 11H6a3.2 3.2 0 1 0 .7-3.6L8 6V3z"/></svg></button>
+          <button id="artRedo" type="button" class="icon-btn" title="下一步" disabled><svg viewBox="0 0 16 16"><path d="M9 3h4v4L10.8 4.8A5 5 0 1 0 11.9 11H10a3.2 3.2 0 1 1-.7-3.6L8 6V3z"/></svg></button>
+          <button id="artRot" type="button" class="icon-btn" title="旋转画布"><svg viewBox="0 0 16 16"><path d="M1.4 8 6.2 2.8v3.2h5.2V14H8.6V8.6H6.2v3.2z"/></svg></button>
+        </div>
+        <div id="artTune" class="tune" hidden>
+          <label><span data-i18n="dither">抖动</span>
+            <select id="artDither">
+              <option value="none" data-i18n="none">不抖动</option>
+              <option value="floyd" selected>Floyd-Steinberg</option>
+              <option value="atkinson">Atkinson</option>
+              <option value="bayer">Bayer</option>
+              <option value="stucki">Stucki</option>
+              <option value="jarvis">Jarvis</option>
+            </select>
+          </label>
+          <label><span class="tune-name"><span data-i18n="strength">强度</span> <b id="artStrengthVal">0.9</b></span><input id="artStrength" type="range" min="0" max="3" step="0.1" value="0.9"></label>
+          <label><span class="tune-name"><span data-i18n="bright">亮度</span> <b id="artBrightVal">0</b></span><input id="artBright" type="range" min="-80" max="80" value="0"></label>
+          <label><span class="tune-name"><span data-i18n="contrast">对比度</span> <b id="artContrastVal">100</b></span><input id="artContrast" type="range" min="40" max="200" value="100"></label>
+        </div>
+      </div>
+      <div id="artTools" class="draw-tools" data-tool="brush">
+        <div class="tool-row">
+          <label class="mode-radio"><input type="radio" name="artTool" value="brush" checked> <span data-i18n="toolBrush">画笔</span></label>
+          <label class="mode-radio"><input type="radio" name="artTool" value="erase"> <span data-i18n="toolErase">橡皮</span></label>
+          <label class="mode-radio"><input type="radio" name="artTool" value="text"> <span data-i18n="toolText">文字</span></label>
+          <label class="mode-radio"><input type="radio" name="artTool" value="qr"> <span data-i18n="toolQr">二维码</span></label>
+        </div>
+        <div class="tool-opt">
+          <select class="ink">
+            <option value="#161814" data-i18n="inkBlack">黑</option>
+            <option value="#c0392b" data-i18n="inkRed">红</option>
+            <option value="#ffffff" data-i18n="inkWhite">白</option>
+          </select>
+          <label class="tool-size"><span data-i18n="brushSize">粗细</span> <input class="brush-size" type="number" min="1" max="24" value="3"></label>
+          <label class="tool-tsize"><span data-i18n="fontSize">字号</span>
+            <select class="text-size">
+              <option value="12">12</option>
+              <option value="13">13</option>
+              <option value="15">15</option>
+              <option value="16" selected>16</option>
+            </select>
+          </label>
+          <label class="tool-weight"><span data-i18n="fontWeight">粗细</span>
+            <select class="text-weight">
+              <option value="0" data-i18n="weightReg">常规</option>
+              <option value="1" data-i18n="weightBold">粗体</option>
+            </select>
+          </label>
+          <textarea class="draw-text" rows="2" maxlength="80" data-i18n-ph="textPh" placeholder="要写的文字"></textarea>
+          <button type="button" class="btn btn-ghost text-add" data-i18n="addText">添加</button>
+          <input class="qr-text" type="text" maxlength="80" data-i18n-ph="qrPh" placeholder="二维码内容">
+          <button type="button" class="btn btn-ghost qr-add" data-i18n="qrMake">生成二维码</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 data-i18n="picTitle">蓝牙传图</h2></div>
+      <p class="hint" data-i18n="picHint">默认一个空槽，需要更多时点新增。写入槽位只保存图片。点显示此槽位或预览图片才会进入图片模式。</p>
+      <p id="slotStat" class="hint"></p>
+      <div id="slots" class="slot-grid"></div>
+      <div class="row actions pic-btns">
+        <button id="picPick" type="button" class="btn btn-primary" data-i18n="pickImage">选择图片</button>
+        <input id="picFile" type="file" accept="image/*" hidden>
+        <button id="picDirect" type="button" class="btn" disabled data-i18n="sendDirect">预览图片</button>
+        <button id="picUpload" type="button" class="btn" disabled data-i18n="writeSlot">写入槽位</button>
+      </div>
+      <div class="row actions pic-btns">
+        <button id="picRead" type="button" class="btn" disabled data-i18n="readOne">读取此槽</button>
+        <button id="picReadAll" type="button" class="btn" disabled data-i18n="readAll">读取全部</button>
+        <button id="picDelete" type="button" class="btn" disabled data-i18n="delete">删除此槽</button>
+      </div>
+      <div class="row actions pic-btns">
+        <button id="picToCanvas" type="button" class="btn" disabled data-i18n="loadCanvas">加载到画布</button>
+        <button id="picShow" type="button" class="btn" disabled data-i18n="show">显示此槽位</button>
+      </div>
+      <div class="field inline car-line">
+        <label for="carousel" data-i18n="carousel">轮播间隔</label>
+        <input id="carousel" type="number" min="0" max="10080" value="0">
+        <label class="mode-radio"><input type="radio" name="carUnit" value="min" checked> <span data-i18n="minutes">分钟</span></label>
+        <label class="mode-radio"><input type="radio" name="carUnit" value="hour"> <span data-i18n="hours">小时</span></label>
+        <label class="mode-radio"><input type="radio" name="carMode" value="0" checked> <span data-i18n="carSeq">顺序</span></label>
+        <label class="mode-radio"><input type="radio" name="carMode" value="1"> <span data-i18n="carRand">随机</span></label>
+        <button id="carouselSet" type="button" class="btn btn-ghost" disabled data-i18n="set">设置</button>
+        <span class="hint" data-i18n="carouselOff">0 表示关闭，最低 5 分钟，最长 7 天</span>
+      </div>
+      <div class="preview-stack">
+        <div class="bar"><div id="xfer"></div></div>
+        <p id="xferMsg" class="xfer-msg"></p>
+        <canvas id="picPreview" width="250" height="122"></canvas>
+        <div id="picNudge" class="nudge preview-nudge" hidden>
+          <button type="button" class="icon-btn" data-nudge="up" title="上"><svg viewBox="0 0 16 16"><path d="M8 3l5 6H3z"/></svg></button>
+          <button type="button" class="icon-btn" data-nudge="down" title="下"><svg viewBox="0 0 16 16"><path d="M8 13L3 7h10z"/></svg></button>
+          <button type="button" class="icon-btn" data-nudge="left" title="左"><svg viewBox="0 0 16 16"><path d="M3 8l6-5v10z"/></svg></button>
+          <button type="button" class="icon-btn" data-nudge="right" title="右"><svg viewBox="0 0 16 16"><path d="M13 8l-6 5V3z"/></svg></button>
+          <button type="button" class="icon-btn" data-nudge="in" title="放大"><svg viewBox="0 0 16 16"><path d="M7 2h2v4h4v2H9v4H7V8H3V6h4z"/></svg></button>
+          <button type="button" class="icon-btn" data-nudge="out" title="缩小"><svg viewBox="0 0 16 16"><path d="M3 7h10v2H3z"/></svg></button>
+          <button type="button" class="icon-btn" data-nudge="reset" title="重置"><svg viewBox="0 0 16 16"><path d="M8 3a5 5 0 1 1-4.5 2.8l1.7.7A3.2 3.2 0 1 0 8 4.8V7L4 4.5 8 2z"/></svg></button>
+        </div>
+        <div class="nudge preview-edit">
+          <button id="picWipe" type="button" class="icon-btn" title="清空画布"><svg viewBox="0 0 16 16"><path d="M6 2h4l1 1.2h3v1.6H2V3.2h3L6 2zm-2 4h8l-.6 8H4.6L4 6zm2.2 1.4v5.2h1.2V7.4H6.2zm2.4 0v5.2h1.2V7.4H8.6z"/></svg></button>
+          <button id="picUndo" type="button" class="icon-btn" title="上一步" disabled><svg viewBox="0 0 16 16"><path d="M7 3H3v4l2.2-2.2A5 5 0 1 1 4.1 11H6a3.2 3.2 0 1 0 .7-3.6L8 6V3z"/></svg></button>
+          <button id="picRedo" type="button" class="icon-btn" title="下一步" disabled><svg viewBox="0 0 16 16"><path d="M9 3h4v4L10.8 4.8A5 5 0 1 0 11.9 11H10a3.2 3.2 0 1 1-.7-3.6L8 6V3z"/></svg></button>
+          <button id="picRot" type="button" class="icon-btn" title="旋转画布"><svg viewBox="0 0 16 16"><path d="M1.4 8 6.2 2.8v3.2h5.2V14H8.6V8.6H6.2v3.2z"/></svg></button>
+        </div>
+        <div id="picTune" class="tune" hidden>
+          <label><span data-i18n="dither">抖动</span>
+            <select id="picDither">
+              <option value="none" data-i18n="none">不抖动</option>
+              <option value="floyd" selected>Floyd-Steinberg</option>
+              <option value="atkinson">Atkinson</option>
+              <option value="bayer">Bayer</option>
+              <option value="stucki">Stucki</option>
+              <option value="jarvis">Jarvis</option>
+            </select>
+          </label>
+          <label><span class="tune-name"><span data-i18n="strength">强度</span> <b id="picStrengthVal">0.9</b></span><input id="picStrength" type="range" min="0" max="3" step="0.1" value="0.9"></label>
+          <label><span class="tune-name"><span data-i18n="bright">亮度</span> <b id="picBrightVal">0</b></span><input id="picBright" type="range" min="-80" max="80" value="0"></label>
+          <label><span class="tune-name"><span data-i18n="contrast">对比度</span> <b id="picContrastVal">100</b></span><input id="picContrast" type="range" min="40" max="200" value="100"></label>
+        </div>
+      </div>
+      <div id="picTools" class="draw-tools" data-tool="brush">
+        <div class="tool-row">
+          <label class="mode-radio"><input type="radio" name="picTool" value="brush" checked> <span data-i18n="toolBrush">画笔</span></label>
+          <label class="mode-radio"><input type="radio" name="picTool" value="erase"> <span data-i18n="toolErase">橡皮</span></label>
+          <label class="mode-radio"><input type="radio" name="picTool" value="text"> <span data-i18n="toolText">文字</span></label>
+          <label class="mode-radio"><input type="radio" name="picTool" value="qr"> <span data-i18n="toolQr">二维码</span></label>
+        </div>
+        <div class="tool-opt">
+          <select class="ink">
+            <option value="#161814" data-i18n="inkBlack">黑</option>
+            <option value="#c0392b" data-i18n="inkRed">红</option>
+            <option value="#ffffff" data-i18n="inkWhite">白</option>
+          </select>
+          <label class="tool-size"><span data-i18n="brushSize">粗细</span> <input class="brush-size" type="number" min="1" max="24" value="3"></label>
+          <label class="tool-tsize"><span data-i18n="fontSize">字号</span>
+            <select class="text-size">
+              <option value="12">12</option>
+              <option value="13">13</option>
+              <option value="15">15</option>
+              <option value="16" selected>16</option>
+            </select>
+          </label>
+          <label class="tool-weight"><span data-i18n="fontWeight">粗细</span>
+            <select class="text-weight">
+              <option value="0" data-i18n="weightReg">常规</option>
+              <option value="1" data-i18n="weightBold">粗体</option>
+            </select>
+          </label>
+          <textarea class="draw-text" rows="2" maxlength="80" data-i18n-ph="textPh" placeholder="要写的文字"></textarea>
+          <button type="button" class="btn btn-ghost text-add" data-i18n="addText">添加</button>
+          <input class="qr-text" type="text" maxlength="80" data-i18n-ph="qrPh" placeholder="二维码内容">
+          <label class="tool-qrsize"><span data-i18n="qrSize">尺寸</span> <input class="qr-size" type="number" min="58" max="122" value="96"></label>
+          <button type="button" class="btn btn-ghost qr-add" data-i18n="qrMake">生成二维码</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 data-i18n="log">设备日志</h2></div>
+      <div id="log" class="log"></div>
+    </section>
+
+    <section id="debugPanel" class="panel" hidden>
+      <div class="panel-head"><h2 data-i18n="debugTitle">调试</h2></div>
+      <div class="field inline">
+        <span data-i18n="bleHold">蓝牙广播</span>
+        <label class="mode-radio"><input type="radio" name="bleHold" value="1"> <span data-i18n="bleOn">常开</span></label>
+        <label class="mode-radio"><input type="radio" name="bleHold" value="0" checked> <span data-i18n="bleOff">常关</span></label>
+      </div>
+      <div class="temp-cal">
+        <div class="temp-cal-info">
+          <span data-i18n="tempCal">温度校准</span>
+          <span id="tempCalText">当前 --℃，偏移 0℃</span>
+        </div>
+        <div class="temp-cal-btns">
+          <button id="tempDown" type="button" class="btn btn-ghost">降低1℃</button>
+          <button id="tempUp" type="button" class="btn btn-ghost">升高1℃</button>
+        </div>
+      </div>
+      <div class="field inline">
+        <label for="btnPin" data-i18n="btnPin">按键引脚</label>
+        <input id="btnPin" type="number" min="0" max="31" value="27">
+        <button id="btnPinSet" type="button" class="btn btn-ghost" disabled data-i18n="save">保存</button>
+      </div>
+      <label for="hexCmd" data-i18n="hexCmd">自定义命令</label>
+      <div class="cmd-line">
+        <input id="hexCmd" type="text" placeholder="" spellcheck="false" autocomplete="off">
+        <button id="hexSend" type="button" class="btn btn-ghost" data-i18n="send">发送</button>
+      </div>
+      <div class="row actions">
+        <button id="hzkPick" type="button" class="btn btn-ghost" data-i18n="hzkPick">选择字库</button>
+        <button id="hzkGo" type="button" class="btn btn-primary" disabled data-i18n="hzkWrite">烧录字库</button>
+      </div>
+      <input id="hzkFile" type="file" accept=".bin,application/octet-stream" hidden>
+      <p id="hzkName" class="hint"></p>
+      <div class="bar"><div id="hzkXfer"></div></div>
+      <div class="panel-head"><h2 data-i18n="upgrade">固件升级</h2></div>
+      <p id="fwVer" class="hint">固件版本 --</p>
+      <p class="hint" data-i18n="upgradeHint">选择编译出的 ota.zip。设备会重启进升级模式，然后在浏览器里选中 DfuTarg 完成传输。应用仍在 56KB 以内，可以 OTA。</p>
+      <div class="row actions">
+        <button id="otaPick" type="button" class="btn" data-i18n="pickZip">选择升级包</button>
+        <button id="otaGo" type="button" class="btn btn-primary" disabled data-i18n="startOta">开始升级</button>
+      </div>
+      <input id="otaFile" type="file" accept=".zip,application/zip" hidden>
+      <p id="otaName" class="hint"></p>
+      <div id="otaBar" class="bar" hidden><div id="otaXfer"></div></div>
+      <p id="otaXferMsg" class="xfer-msg" hidden></p>
+      <div class="row actions">
+        <button id="redraw" type="button" class="btn btn-ghost" disabled data-i18n="redraw">刷新屏幕</button>
+        <button id="resetDev" type="button" class="btn btn-ghost" disabled data-i18n="resetDev">设备重置</button>
+      </div>
+    </section>
+  </main>
+  <div id="appModal" class="modal" hidden>
+    <div class="modal-backdrop" data-modal-dismiss></div>
+    <div class="modal-sheet" role="dialog" aria-modal="true">
+      <h3 id="appModalTitle">提示</h3>
+      <p id="appModalMsg"></p>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="appModalCancel">取消</button>
+        <button type="button" class="btn btn-primary" id="appModalOk">确定</button>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
